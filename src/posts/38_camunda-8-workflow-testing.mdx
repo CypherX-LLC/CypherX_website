@@ -1,7 +1,7 @@
 ---
 title: "Camunda 8 Workflow Automation: Why Testing Matters"
 date: 2026-08-18
-description: A completed internal content feedback workflow built with Camunda 8, WordPress, reporting integrations, and Telegram or email delivery, with testing at the center.
+description: A completed internal content feedback workflow built with Camunda 8, WordPress, reporting integrations, and Chat or email delivery, with testing at the center.
 image: /images/blog/camunda-8-workflow-testing.svg
 type: blog
 slug: camunda-8-workflow-testing
@@ -11,7 +11,7 @@ slug: camunda-8-workflow-testing
 
 Internal articles often move through several systems before their authors receive useful feedback. WordPress holds the published article, analytics sits elsewhere, and the result still needs to reach the people who wrote or manage the content. Building an internal content feedback workflow to connect those steps without hiding the business process inside a collection of unrelated scripts helps.
 
-The product, a Camunda 8 workflow that starts from a WordPress publication event, correlates the article by its URL or identifier, gathers the relevant reporting data, and delivers the result through Telegram or email. Internal authors and content stakeholders receive a consistent path from publication to feedback. The workflow also includes a manual test route so the process could be exercised without sending live notifications to the normal audience.
+The product, a Camunda 8 workflow that starts from a WordPress publication event, correlates the article by its URL or identifier, gathers the relevant reporting data, and delivers the result through Chat or email. Internal authors and content stakeholders receive a consistent path from publication to feedback. The workflow also includes a manual test route so the process could be exercised without sending live notifications to the normal audience.
 
 <BlogCta />
 
@@ -22,7 +22,7 @@ The process connects four responsibilities:
 - **WordPress** remained the editorial system where internal articles were written and published.
 - **Camunda 8** owned the sequence, waiting periods, branching, correlation, retries, and completion state.
 - **Reporting services** supplied the article-level data used in the feedback message or report link.
-- **Telegram and email** delivered the result to the intended recipients.
+- **Chat and email** delivered the result to the intended recipients.
 
 The workflow did not turn Camunda into a replacement CMS or analytics platform. It gave those systems an explicit orchestration boundary. Each integration had a clear place in the process, while the BPMN model showed how a publication became a follow-up action.
 
@@ -34,7 +34,7 @@ A typical article follows this sequence:
 2. **Camunda 8 created a process instance.** The process normalized the incoming values and used a stable article reference for correlation and runtime diagnosis.
 3. **The workflow prepared the report context.** It derived the article-specific parameters needed to retrieve or construct the reporting result.
 4. **The process split into visible branches.** Immediate delivery, delayed follow-up, and event-driven updates remained separate BPMN paths instead of being hidden in timer code.
-5. **The result was delivered.** The workflow sent the relevant link or summary through Telegram or email, depending on the configured notification route.
+5. **The result was delivered.** The workflow sent the relevant link or summary through Chat or email, depending on the configured notification route.
 6. **The process recorded completion or failure.** A failed external call stayed visible as a workflow problem that could be retried or investigated, rather than disappearing into a background script.
 
 This flow made the business purpose easy to explain: publish an article, wait for the right reporting point, and return useful feedback to the people responsible for the content.
@@ -47,7 +47,7 @@ That distinction mattered because the difficult part was not sending one message
 
 The model also made long-running behavior explicit. A timer branch was visible as a timer branch. An event wait was visible as an event wait. A notification task was separate from the service that performed the actual send. This separation kept the process understandable while leaving API-specific details in integration code.
 
-In Camunda 8, a service task can be implemented by a job worker. Camunda's [BPMN documentation](https://docs.camunda.io/docs/components/modeler/bpmn/) describes this boundary: the process model declares the task type, and a worker performs the associated application work. That was a useful division for the WordPress, reporting, Telegram, and email connections. The BPMN process coordinated them; the workers handled request construction, response mapping, and error handling.
+In Camunda 8, a service task can be implemented by a job worker. Camunda's [BPMN documentation](https://docs.camunda.io/docs/components/modeler/bpmn/) describes this boundary: the process model declares the task type, and a worker performs the associated application work. That was a useful division for the WordPress, reporting, Chat, and email connections. The BPMN process coordinated them; the workers handled request construction, response mapping, and error handling.
 
 ## Testing was part of the process design
 
@@ -61,10 +61,10 @@ The test cases followed the real boundaries of the workflow:
 - a duplicate event does not create an untraceable second workflow;
 - missing or malformed article data stops at a clear validation point;
 - the reporting step receives the correct article reference and time range;
-- the immediate notification uses the configured Telegram or email route;
+- the immediate notification uses the configured Chat or email route;
 - a delayed timer resumes the correct process instance;
 - a reporting failure follows the modeled error path;
-- a Telegram or email failure remains observable and retryable; and
+- a Chat or email failure remains observable and retryable; and
 - the workflow completes only after the required delivery work succeeds.
 
 This matrix tested more than the happy path. It checked that data stayed associated with the right article and that external failures behaved as designed.
@@ -82,7 +82,7 @@ For Java-based Camunda 8 process applications, [Camunda Process Test](https://do
 
 A workflow that waits for days needs better diagnosis than a one-off request handler. The article URL or identifier gave each instance a meaningful correlation value. Process variables preserved the inputs needed to understand the current state, while separate tasks made it possible to locate the failing boundary.
 
-Notification routing also belonged in the process data rather than in hard-coded branching scattered through the integration code. The same workflow could use a safe test destination during validation and the configured Telegram or email route for normal delivery. This reduced the risk of testing by accidentally notifying the wider internal audience.
+Notification routing also belonged in the process data rather than in hard-coded branching scattered through the integration code. The same workflow could use a safe test destination during validation and the configured Chat or email route for normal delivery. This reduced the risk of testing by accidentally notifying the wider internal audience.
 
 The reporting result was shared as a link or structured message rather than copied into multiple systems. That kept the workflow focused on orchestration and reduced the chance of creating conflicting versions of the underlying data.
 
@@ -95,7 +95,7 @@ The completed project delivered:
 - stable article correlation for process diagnosis and follow-up work;
 - reporting-data retrieval and article-specific parameter handling;
 - immediate and delayed workflow branches;
-- Telegram and email notification paths;
+- Chat and email notification paths;
 - a manual test and backfill entry point;
 - separated test and normal notification destinations;
 - modeled error and retry behavior for external services; and
@@ -103,7 +103,7 @@ The completed project delivered:
 
 ## Conclusion
 
-The project turned internal content feedback into an explicit, testable workflow. WordPress remained the editorial source, reporting services remained responsible for the underlying data, and Telegram or email remained the delivery channels. Camunda 8 connected those systems through a process model that made correlation, waiting, branching, and failure visible.
+The project turned internal content feedback into an explicit, testable workflow. WordPress remained the editorial source, reporting services remained responsible for the underlying data, and Chat or email remained the delivery channels. Camunda 8 connected those systems through a process model that made correlation, waiting, branching, and failure visible.
 
 The strongest result was not a single integration. It was a workflow that could be explained, tested, inspected, and changed without losing track of the article that started it.
 

@@ -1,0 +1,28 @@
+---
+title: "From Google Chat to Google Docs: a guided analysis workflow"
+date: 2026-04-01
+description: We built a Google Workspace workflow that guided a client through an analysis in Chat, saved the transcript in Docs and used Gemini to fill in the document.
+image: /images/blog/google-workspace-chat-analysis.png
+type: blog
+slug: google-workspace-chat-analysis
+---
+
+A client from the food manufacturing industry needed a way to work through an analysis in conversation and turn it into a document. We built a Google Workspace workflow that guided them through the analysis with a chatbot in Google Chat. Once the conversation ended, the workflow carried the transcript into a Google Doc, where a Gemini skill used it to fill in the document.
+
+## When is the conversation finished?
+
+We built the dialogue and revised it based on feedback. For us, the interesting part was deciding when to stop asking questions. Before closing the conversation, the workflow checked whether the conditions for completing the analysis had been met.
+
+<BlogCta />
+
+## What happened between Chat and Docs
+
+The workflow used AppSheet alongside Google Chat, Drive and Docs. We wrote Apps Script routines for Drive folders, document templates and the cards shown in Chat. We added error handling to those routines.
+
+We made sure the transcript reached the Doc intact.
+
+The finished document kept a record of what people actually said alongside the content Gemini filled in.
+
+## Test run and handover
+
+We ran an example through the conversation and checked the Google Doc at the end. For the handover, we wrote a short guide for people who needed to use the workflow without knowing how the scripts worked.

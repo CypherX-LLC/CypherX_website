@@ -7,29 +7,40 @@ type: blog
 slug: google-workspace-chat-analysis
 ---
 
-A food manufacturer wanted its teams to document how they worked and share those write-ups. The goal was to help teams compare how they handled similar work and borrow ideas to improve their own processes.
+A food manufacturer wanted its teams to document how they worked and share those write-ups. When two teams handled similar work, each could see how the other did it and borrow ideas worth trying.
 
-We built a Google Workspace workflow so teams could talk through a process instead of filling out a document. A chatbot guided the discussion in Google Chat. When the conversation ended, the workflow transferred the transcript to a Google Doc. A Gemini skill then used the transcript to fill in and format the document for sharing.
+We built a Google Workspace workflow so teams could talk through a process with a chatbot in Google Chat instead of starting with a blank document. The workflow turned that conversation into one Google Doc the team could share.
 
-## When is the conversation finished?
+## Asking the questions in Chat
 
-We built the dialogue and revised it based on feedback. For us, the interesting part was deciding when to stop asking questions. Before closing the conversation, the workflow checked whether the conditions for completing the analysis had been met.
+The workflow used AppSheet alongside Google Chat, where the chatbot guided teams through the process analysis. We revised the dialogue based on client feedback.
+
+The tricky part was knowing when to stop. End too early and the write-up has gaps; keep asking and the conversation drags. Before closing the chat, the workflow checked whether the conditions for completing the analysis had been met.
 
 <BlogCta />
 
-## What happened between Chat and Docs
+## From conversation to shared Doc
 
-The workflow used AppSheet alongside Google Chat, Drive and Docs. We wrote Apps Script routines for Drive folders, document templates and the cards shown in Chat. We added error handling to those routines.
+We wrote Google Apps Script routines for Drive folders, Docs templates and the [cards that displayed information in Chat](https://developers.google.com/workspace/chat/design-components-card-dialog). We added error handling to those routines. Apps Script runs on Google's servers, and each script has an [associated Google Cloud project](https://developers.google.com/apps-script/guides/cloud-platform-projects) for authorisation and service settings.
 
-We made sure the transcript reached the Doc intact.
+After the conversation closed, the workflow copied the full transcript into the Google Doc. A Gemini skill filled in and formatted the write-up. Both stayed in the same Doc, so another team could read the write-up and check it against what people had actually said.
 
-The finished document kept a record of what people actually said alongside the content Gemini filled in.
+This kind of handoff doesn't require a direct Gemini API call. [Google Workspace Studio](https://support.google.com/workspace-studio/table/17176961?hl=en) can run a skill with its Ask Gemini step and append the result to an existing Google Doc without replacing the transcript. The client workflow used a Gemini skill, but how it invoked the skill isn't confirmed.
 
-## Outcome
+## Testing the document handoff
 
-- The client worked through the analysis in Google Chat with a chatbot instead of filling in a document directly.
-- We revised the dialogue based on client feedback. Before it closed the conversation, the workflow checked whether the conditions for completing the analysis had been met.
-- AppSheet worked alongside Google Chat, Drive and Docs. Apps Script handled the Drive folders, document templates and Chat cards, with error handling in the routines.
-- A Gemini skill filled in and formatted the Google Doc. The document kept the full chat transcript alongside the content Gemini filled in.
-- We tested the workflow end to end with an example and used the resulting Google Docs to refine it.
-- For the handover, we wrote a short guide for people who needed to use the workflow without knowing how the scripts worked.
+We ran example processes through the workflow from start to finish and used feedback from other users to refine it. For ongoing monitoring, a successful bot run is only part of the picture. [AppSheet's Automation Monitor](https://support.google.com/appsheet/answer/11447502?hl=en) shows bot runs and failures. [Apps Script logs and Error Reporting](https://developers.google.com/apps-script/guides/logging) help diagnose script errors and timeouts. [Workspace Studio's Activity view](https://support.google.com/workspace-studio/answer/16447677?hl=en) gives a similar view for flows built there. None of those checks on its own tells you whether a team received a usable Doc.
+
+For production, we'd give each analysis one ID and record when the chat closed, the transcript was saved, Gemini returned a write-up and the finished Doc passed validation. Alert the workflow owner if the Doc is overdue, even when none of the tools reports an error. If the write-up step fails, retry it against the same Doc and check before writing so a retry doesn't add a second copy. Send permission failures to the owner rather than retrying them. Keep transcript text out of the logs.
+
+A scheduled run with a known example can check that the transcript arrived intact and the write-up contains the required sections. A human spot-check can catch a mistake that won't appear in an error log, such as a write-up that describes a step the team never mentioned. Before expanding the workflow across teams, run a load test against [Apps Script's runtime and concurrency limits](https://developers.google.com/apps-script/guides/services/quotas). If the workflow needs stronger recovery guarantees than the managed tools can provide, keep the conversation in Chat and the result in Docs, but move job tracking and retries to a backend you control.
+
+## Sources
+
+- [Google Workspace: Chat card layout and components](https://developers.google.com/workspace/chat/design-components-card-dialog)
+- [Google Apps Script: Google Cloud projects](https://developers.google.com/apps-script/guides/cloud-platform-projects)
+- [Google Workspace Studio Help: steps reference (Ask Gemini, Add to a doc)](https://support.google.com/workspace-studio/table/17176961?hl=en)
+- [Google AppSheet: Automation Monitor](https://support.google.com/appsheet/answer/11447502?hl=en)
+- [Google Apps Script: Logging and Error Reporting](https://developers.google.com/apps-script/guides/logging)
+- [Google Workspace Studio Help: activity and run details](https://support.google.com/workspace-studio/answer/16447677?hl=en)
+- [Google Apps Script: quotas and limits](https://developers.google.com/apps-script/guides/services/quotas)
